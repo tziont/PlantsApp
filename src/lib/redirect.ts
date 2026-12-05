@@ -16,8 +16,21 @@ export function sanitizeNextPath(value: string | string[] | undefined): string {
   }
 
   // `//host` is protocol-relative and `/\host` is normalised to it by browsers,
-  // so both leave the origin despite the leading slash.
-  if (value.startsWith("//") || value.includes("\\")) {
+  // so both leave the origin despite the leading slash. Control characters are
+  // rejected too: the URL parser strips tab/CR/LF, so `/\t/host` becomes
+  // `//host` only *after* a string check like the one above has passed.
+  if (
+    value.startsWith("//") ||
+    value.includes("\\") ||
+    /[\u0000-\u001f\u007f]/.test(value)
+  ) {
+    return DEFAULT_SIGNED_IN_PATH;
+  }
+
+  // Belt and braces: resolve it the way a browser would and require the
+  // origin to be unchanged, so any parser quirk not listed above still fails.
+  const base = "http://same-origin.invalid";
+  if (new URL(value, base).origin !== base) {
     return DEFAULT_SIGNED_IN_PATH;
   }
 

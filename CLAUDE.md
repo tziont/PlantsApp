@@ -3,6 +3,8 @@ We're building the app described in @SPEC.MD. Read that file for general ardhite
 
 Keep yur replies extremely concise and focus on conveying the key information.  No long code snippets.
 
+Whenever werking with any third-party library or somthing similar, you MUST look up the official documententation to ensure that you're working with up-to-date infornation. Use the DocsExplorer subagent for efficient documentation lookup. 
+
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 @AGENTS.md
