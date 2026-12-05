@@ -5,6 +5,8 @@ Keep yur replies extremely concise and focus on conveying the key information.  
 
 Whenever werking with any third-party library or somthing similar, you MUST look up the official documententation to ensure that you're working with up-to-date infornation. Use the DocsExplorer subagent for efficient documentation lookup. 
 
+Keep this file current: whenever a task changes project structure (folders, tsconfig/aliases, dependencies, config) or completes a SPEC phase, update the affected sections of this file in the same change, and tell the user you did.
+
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 @AGENTS.md
@@ -26,11 +28,19 @@ and record the single-test invocation here.
 
 ## Repository state
 
-The code is still the `create-next-app` scaffold ([app/layout.tsx](app/layout.tsx),
-[app/page.tsx](app/page.tsx)). [SPEC.md](SPEC.md) is the authoritative plan for the real
-application — **Plant Watering Control**, a POC for monitoring plant moisture sensors —
-and is where design decisions live. Read the relevant SPEC.md section before building a
-feature; nothing in sections 4–31 of it exists in code yet.
+[SPEC.md](SPEC.md) is the authoritative plan for **Plant Watering Control**, a POC for
+monitoring plant moisture sensors, and is where design decisions live. Read the relevant
+SPEC.md section before building a feature.
+
+Built so far (SPEC phases 1–2): app shell and UI primitives, Better Auth email/password
+([src/lib/auth.ts](src/lib/auth.ts), [src/app/api/auth/[...all]/route.ts](src/app/api/auth/[...all]/route.ts)),
+cached Mongoose connection shared with Better Auth ([src/lib/db.ts](src/lib/db.ts)), session
+helpers `requireSession()` / `requireApiSession()` ([src/lib/session.ts](src/lib/session.ts)),
+cookie-only [src/proxy.ts](src/proxy.ts), the error envelope ([src/lib/api-error.ts](src/lib/api-error.ts)),
+and placeholder `/controllers` pages.
+
+Not built yet: Controller/MoistureReading models, services, `/api/controllers` routes, mock
+sensor, AI plant info (SPEC phases 3+).
 
 ## Stack facts that differ from older Next.js
 
@@ -40,8 +50,8 @@ Next.js 16.3.5 / React 19.2.4, App Router, TypeScript `strict`.
   `await props.searchParams` in `page`/`layout`/`route`. Synchronous access was removed in 16.
 - Middleware is now `proxy.ts` exporting `proxy()`; node runtime only, not configurable.
 - Turbopack is the default for both dev and build.
-- `./src/*` in [tsconfig.json](tsconfig.json) maps to the **repo root**, not `src/`. SPEC.md sketches a
-  `src/` layout; adopting it means updating that alias.
+- All source lives under `src/`; the `@/*` alias in [tsconfig.json](tsconfig.json) maps to `./src/*`
+  (so `@/lib/auth` is `src/lib/auth.ts`).
 - Styling is SCSS + CSS Modules, per SPEC.md section 2. Tailwind was removed.
 
 Per AGENTS.md, consult `node_modules/next/dist/docs/` (notably
@@ -75,10 +85,10 @@ without relative paths.
 Layering, strictly one direction — UI → route handlers → services → models:
 
 ```
-app/api/**/route.ts   thin: auth check, parse, delegate, map errors
-services/             business logic; the only caller of sensor + AI layers
-models/               Mongoose schemas for app-owned collections only
-lib/db.ts             cached Mongoose connection (reused across requests)
+src/app/api/**/route.ts   thin: auth check, parse, delegate, map errors
+src/services/             business logic; the only caller of sensor + AI layers
+src/models/               Mongoose schemas for app-owned collections only
+src/lib/db.ts             cached Mongoose connection (reused across requests)
 ```
 
 Non-negotiable boundaries:
